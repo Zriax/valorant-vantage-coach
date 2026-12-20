@@ -17,7 +17,14 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/app/route'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
+import { Route as AuthenticatedAppAnalystRouteImport } from './routes/_authenticated/app/analyst'
+import { Route as AuthenticatedAppCoachRouteImport } from './routes/_authenticated/app/coach'
 import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authenticated/app/dashboard'
+import { Route as AuthenticatedAppMatchesRouteImport } from './routes/_authenticated/app/matches'
+import { Route as AuthenticatedAppPerformanceRouteImport } from './routes/_authenticated/app/performance'
+import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app/settings'
+import { Route as AuthenticatedAppTrainingRouteImport } from './routes/_authenticated/app/training'
+import { Route as AuthenticatedAppVodRouteImport } from './routes/_authenticated/app/vod'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,12 +65,50 @@ const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppAnalystRoute = AuthenticatedAppAnalystRouteImport.update({
+  id: '/analyst',
+  path: '/analyst',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppCoachRoute = AuthenticatedAppCoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 const AuthenticatedAppDashboardRoute =
   AuthenticatedAppDashboardRouteImport.update({
     id: '/dashboard',
     path: '/dashboard',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppMatchesRoute = AuthenticatedAppMatchesRouteImport.update({
+  id: '/matches',
+  path: '/matches',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppPerformanceRoute =
+  AuthenticatedAppPerformanceRouteImport.update({
+    id: '/performance',
+    path: '/performance',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppSettingsRoute =
+  AuthenticatedAppSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppTrainingRoute =
+  AuthenticatedAppTrainingRouteImport.update({
+    id: '/training',
+    path: '/training',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppVodRoute = AuthenticatedAppVodRouteImport.update({
+  id: '/vod',
+  path: '/vod',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,7 +117,14 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AuthenticatedAppRouteRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/app/analyst': typeof AuthenticatedAppAnalystRoute
+  '/app/coach': typeof AuthenticatedAppCoachRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
+  '/app/matches': typeof AuthenticatedAppMatchesRoute
+  '/app/performance': typeof AuthenticatedAppPerformanceRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/training': typeof AuthenticatedAppTrainingRoute
+  '/app/vod': typeof AuthenticatedAppVodRoute
   '/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -81,7 +133,14 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/app/analyst': typeof AuthenticatedAppAnalystRoute
+  '/app/coach': typeof AuthenticatedAppCoachRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
+  '/app/matches': typeof AuthenticatedAppMatchesRoute
+  '/app/performance': typeof AuthenticatedAppPerformanceRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/training': typeof AuthenticatedAppTrainingRoute
+  '/app/vod': typeof AuthenticatedAppVodRoute
   '/app': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
@@ -93,7 +152,14 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/app/analyst': typeof AuthenticatedAppAnalystRoute
+  '/_authenticated/app/coach': typeof AuthenticatedAppCoachRoute
   '/_authenticated/app/dashboard': typeof AuthenticatedAppDashboardRoute
+  '/_authenticated/app/matches': typeof AuthenticatedAppMatchesRoute
+  '/_authenticated/app/performance': typeof AuthenticatedAppPerformanceRoute
+  '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/_authenticated/app/training': typeof AuthenticatedAppTrainingRoute
+  '/_authenticated/app/vod': typeof AuthenticatedAppVodRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
@@ -105,7 +171,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app'
     | '/onboarding'
+    | '/app/analyst'
+    | '/app/coach'
     | '/app/dashboard'
+    | '/app/matches'
+    | '/app/performance'
+    | '/app/settings'
+    | '/app/training'
+    | '/app/vod'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -114,7 +187,14 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/reset-password'
     | '/onboarding'
+    | '/app/analyst'
+    | '/app/coach'
     | '/app/dashboard'
+    | '/app/matches'
+    | '/app/performance'
+    | '/app/settings'
+    | '/app/training'
+    | '/app/vod'
     | '/app'
   id:
     | '__root__'
@@ -125,7 +205,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/app'
     | '/_authenticated/onboarding'
+    | '/_authenticated/app/analyst'
+    | '/_authenticated/app/coach'
     | '/_authenticated/app/dashboard'
+    | '/_authenticated/app/matches'
+    | '/_authenticated/app/performance'
+    | '/_authenticated/app/settings'
+    | '/_authenticated/app/training'
+    | '/_authenticated/app/vod'
     | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
@@ -195,6 +282,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/app/analyst': {
+      id: '/_authenticated/app/analyst'
+      path: '/analyst'
+      fullPath: '/app/analyst'
+      preLoaderRoute: typeof AuthenticatedAppAnalystRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/coach': {
+      id: '/_authenticated/app/coach'
+      path: '/coach'
+      fullPath: '/app/coach'
+      preLoaderRoute: typeof AuthenticatedAppCoachRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/app/dashboard': {
       id: '/_authenticated/app/dashboard'
       path: '/dashboard'
@@ -202,16 +303,65 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppDashboardRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/app/matches': {
+      id: '/_authenticated/app/matches'
+      path: '/matches'
+      fullPath: '/app/matches'
+      preLoaderRoute: typeof AuthenticatedAppMatchesRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/performance': {
+      id: '/_authenticated/app/performance'
+      path: '/performance'
+      fullPath: '/app/performance'
+      preLoaderRoute: typeof AuthenticatedAppPerformanceRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/settings': {
+      id: '/_authenticated/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/training': {
+      id: '/_authenticated/app/training'
+      path: '/training'
+      fullPath: '/app/training'
+      preLoaderRoute: typeof AuthenticatedAppTrainingRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/vod': {
+      id: '/_authenticated/app/vod'
+      path: '/vod'
+      fullPath: '/app/vod'
+      preLoaderRoute: typeof AuthenticatedAppVodRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
   }
 }
 
 interface AuthenticatedAppRouteRouteChildren {
+  AuthenticatedAppAnalystRoute: typeof AuthenticatedAppAnalystRoute
+  AuthenticatedAppCoachRoute: typeof AuthenticatedAppCoachRoute
   AuthenticatedAppDashboardRoute: typeof AuthenticatedAppDashboardRoute
+  AuthenticatedAppMatchesRoute: typeof AuthenticatedAppMatchesRoute
+  AuthenticatedAppPerformanceRoute: typeof AuthenticatedAppPerformanceRoute
+  AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
+  AuthenticatedAppTrainingRoute: typeof AuthenticatedAppTrainingRoute
+  AuthenticatedAppVodRoute: typeof AuthenticatedAppVodRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
 }
 
 const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
+  AuthenticatedAppAnalystRoute: AuthenticatedAppAnalystRoute,
+  AuthenticatedAppCoachRoute: AuthenticatedAppCoachRoute,
   AuthenticatedAppDashboardRoute: AuthenticatedAppDashboardRoute,
+  AuthenticatedAppMatchesRoute: AuthenticatedAppMatchesRoute,
+  AuthenticatedAppPerformanceRoute: AuthenticatedAppPerformanceRoute,
+  AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
+  AuthenticatedAppTrainingRoute: AuthenticatedAppTrainingRoute,
+  AuthenticatedAppVodRoute: AuthenticatedAppVodRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
 }
 
