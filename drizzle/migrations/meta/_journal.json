@@ -8,6 +8,13 @@
       "when": 1797745187597,
       "tag": "0000_the_coach_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797745862043,
+      "tag": "0001_matches_external_sync",
+      "breakpoints": true
     }
   ]
 }

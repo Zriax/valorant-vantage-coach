@@ -197,6 +197,7 @@ export type Database = {
           assists: number
           created_at: string
           deaths: number
+          external_id: string | null
           game_mode: string
           headshot_pct: number | null
           id: string
@@ -208,6 +209,8 @@ export type Database = {
           played_at: string
           result: string
           role: string
+          rounds_lost: number | null
+          rounds_won: number | null
           source: string
           updated_at: string
           user_id: string
@@ -220,6 +223,7 @@ export type Database = {
           assists: number
           created_at?: string
           deaths: number
+          external_id?: string | null
           game_mode: string
           headshot_pct?: number | null
           id?: string
@@ -231,6 +235,8 @@ export type Database = {
           played_at: string
           result: string
           role: string
+          rounds_lost?: number | null
+          rounds_won?: number | null
           source?: string
           updated_at?: string
           user_id: string
@@ -242,6 +248,7 @@ export type Database = {
           assists?: number
           created_at?: string
           deaths?: number
+          external_id?: string | null
           game_mode?: string
           headshot_pct?: number | null
           id?: string
@@ -253,6 +260,8 @@ export type Database = {
           played_at?: string
           result?: string
           role?: string
+          rounds_lost?: number | null
+          rounds_won?: number | null
           source?: string
           updated_at?: string
           user_id?: string

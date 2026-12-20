@@ -253,8 +253,7 @@ export function validateRow(raw: Partial<Record<ImportField, string>>, line: num
 export function duplicateKey(m: {
   played_at: string; map: string; agent: string; result: string; kills: number; deaths: number; assists: number;
 }): string {
-  const d = new Date(m.played_at);
-  const day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const day = new Date(m.played_at).toISOString().slice(0, 10);
   return [day, m.map.toLowerCase(), m.agent.toLowerCase(), m.result, m.kills, m.deaths, m.assists].join("|");
 }
 
