@@ -92,7 +92,6 @@ AI Analyst
 - O servidor lê as partidas salvas do jogador, calcula os agregados em código (médias, variação, tendência recente contra anterior, divisão por mapa e por agente) e envia esses números ao modelo.
 - O modelo devolve JSON estruturado: resumo, pontos fortes, pontos fracos, tendências, três prioridades e próximos passos. Cada item é marcado como fato medido, observação estatística, interpretação da IA ou recomendação, e a tela mostra essa marca.
 - Regras de dados mínimos são aplicadas em código: com poucas partidas no total, por mapa ou por agente, o relatório informa a limitação em vez de concluir algo.
-- Cada relatório é salvo com o período e a quantidade de partidas em que se baseou.
 
 AI Coach
 - Chat com resposta em tempo real, salvo por conversa.
@@ -140,7 +139,6 @@ Etapa 5 — Reforço
 - A integração com a Riot fica desligada. Nenhum rank, partida ou dado de conta é buscado automaticamente.
 - Não há reconhecimento automático de eventos nas gravações. O campo de status da análise e um ponto de entrada separado para processamento ficam prontos; o status permanece "não analisado" até existir um processamento real.
 - Cada resposta da IA consome créditos de IA do workspace.
-- Os e-mails de confirmação e de recuperação usam o remetente padrão até você configurar seu próprio domínio de e-mail.
 - Não serão construídos previsão de rank, MMR alternativo, consulta de adversários nem overlay ao vivo. O produto não afirma vínculo com a Riot e traz o aviso padrão.
 
 ## Detalhes técnicos
@@ -151,6 +149,5 @@ Etapa 5 — Reforço
 - agent_statistics e map_statistics são views do banco que respeitam as regras de acesso de quem consulta, então não ficam defasadas em relação às partidas.
 - As políticas de armazenamento restringem cada arquivo à pasta com o id do dono.
 - As chamadas de IA usam o SDK do Lovable AI Gateway, com esquema JSON estrito para o analista e streaming para o coach.
-- Os textos da interface ficam em um dicionário pt-BR por chave, pronto para outros idiomas.
 - Testes unitários para K/D, médias, tendência, duplicadas e importação.
 - Camada de fontes de dados: uma interface com três implementações (manual, importação de arquivo, Riot desativada).
