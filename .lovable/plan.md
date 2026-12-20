@@ -1,165 +1,165 @@
-# THE COACH — Implementation Plan
+# THE COACH — Plano de Implementação
 
-Your Personal Valorant Performance Coach. Interface in Brazilian Portuguese, built so other languages can be added later.
+Your Personal Valorant Performance Coach. Interface em português do Brasil, preparada para receber outros idiomas depois.
 
-Approving this plan starts the build immediately. All five stages are built in one continuous run, each one tested before the next begins, with no further approval needed between stages. The backend (Lovable Cloud) is already switched on and the empty app is in place.
+Ao aprovar este plano, a construção começa imediatamente. As cinco etapas são feitas em sequência, sem novas aprovações entre elas, e cada uma é testada antes da próxima. O backend (Lovable Cloud) já está ativado e o aplicativo vazio já existe.
 
-## 1. What gets built
+## 1. O que será construído
 
-A multi-user web app where each player has a private account and can:
+Um aplicativo web multiusuário em que cada jogador tem uma conta privada e pode:
 
-- Register, sign in, recover a password and complete a 7-step onboarding.
-- Record matches by hand, or import them from CSV / JSON files with a preview.
-- See a dashboard and performance charts calculated only from their own saved records.
-- Request an AI Analyst report grounded in their saved statistics.
-- Talk to an AI Coach that knows their profile, reports, matches and training history.
-- Create training plans, run timed sessions and follow a weekly calendar.
-- Upload gameplay recordings privately, link them to a match and add timestamped notes.
+- Cadastrar-se, entrar, recuperar a senha e concluir um onboarding de 7 passos.
+- Registrar partidas manualmente ou importá-las de arquivos CSV / JSON com pré-visualização.
+- Ver um dashboard e gráficos de desempenho calculados apenas a partir dos próprios registros salvos.
+- Pedir um relatório ao AI Analyst baseado nas estatísticas salvas.
+- Conversar com o AI Coach, que conhece o perfil, os relatórios, as partidas e o histórico de treino.
+- Criar planos de treino, executar sessões cronometradas e acompanhar um calendário semanal.
+- Enviar gravações de gameplay de forma privada, vinculá-las a uma partida e adicionar anotações com marcação de tempo.
 
-## 2. Decisions I am making (tell me if any should change)
+## 2. Decisões que estou tomando (avise se alguma deve mudar)
 
-| Topic | Choice | Why |
+| Tema | Escolha | Motivo |
 | --- | --- | --- |
-| Backend | Lovable Cloud (PostgreSQL, sign-in, private file storage; it runs on Supabase) | Matches the requested stack without you managing a separate account |
-| AI provider | Lovable AI Gateway, called only from the server | Real model, no key in the browser, no key for you to supply |
-| Sign-in | Email and password, with email confirmation before first sign-in | Safest default for a public product |
-| Recording size limit | 500 MB per file, MP4 / WebM / MOV | Full matches at high bitrate exceed this; the limit can be raised up to 5 GB |
-| Tracker.gg | Link to the public profile, manual entry, file import | No scraping and no undocumented endpoints, as you required |
-| Riot API | Present in code as a disabled module, shown as "not available" in settings | Needs Riot production approval and Riot Sign On consent |
-| Server code | Server functions inside the app instead of separate Edge Functions | Same guarantee (keys never reach the browser), simpler to test |
+| Backend | Lovable Cloud (PostgreSQL, login, armazenamento privado de arquivos; funciona sobre Supabase) | Atende à stack pedida sem você administrar outra conta |
+| Provedor de IA | Lovable AI Gateway, chamado somente pelo servidor | Modelo real, nenhuma chave no navegador, nenhuma chave para você fornecer |
+| Login | E-mail e senha, com confirmação de e-mail antes do primeiro acesso | Padrão mais seguro para um produto público |
+| Limite das gravações | 500 MB por arquivo, MP4 / WebM / MOV | Partidas completas em alta qualidade passam disso; o limite pode subir até 5 GB |
+| Tracker.gg | Link para o perfil público, entrada manual e importação de arquivo | Sem scraping e sem endpoints não documentados, como você exigiu |
+| API da Riot | Existe no código como módulo desativado, exibido como "indisponível" nas configurações | Depende de aprovação de produção da Riot e do consentimento via Riot Sign On |
+| Código de servidor | Funções de servidor dentro do aplicativo, em vez de Edge Functions separadas | Mesma garantia (chaves nunca chegam ao navegador) e mais simples de testar |
 
-## 3. Screens and routes
+## 3. Telas e rotas
 
 ```text
-Public
-  /                    landing page
-  /auth                sign in / register
-  /forgot-password     request reset email
-  /reset-password      set new password
+Públicas
+  /                    página inicial
+  /auth                entrar / cadastrar
+  /forgot-password     pedir e-mail de recuperação
+  /reset-password      definir nova senha
 
-Signed-in only
-  /onboarding          7-step player setup
-  /app/dashboard       overview, charts, date range
-  /app/performance     trends, per-map and per-agent breakdowns, Tracker.gg snapshots
-  /app/matches         list, filters, sort, create / edit / delete, import
-  /app/analyst         generate and read analysis reports
-  /app/coach           conversations with the AI Coach
-  /app/training        plans, weekly calendar, session history
-  /app/training/session/$id   live session with timer
-  /app/vod             uploads, list, review history
-  /app/vod/$id         player, timestamps, notes
-  /app/settings        profile, Riot ID, data sources, account
+Somente com login
+  /onboarding          configuração do jogador em 7 passos
+  /app/dashboard       visão geral, gráficos, período
+  /app/performance     tendências, por mapa e por agente, registros do Tracker.gg
+  /app/matches         lista, filtros, ordenação, criar / editar / excluir, importar
+  /app/analyst         gerar e ler relatórios de análise
+  /app/coach           conversas com o AI Coach
+  /app/training        planos, calendário semanal, histórico de sessões
+  /app/training/session/$id   sessão ao vivo com cronômetro
+  /app/vod             envios, lista, histórico de revisões
+  /app/vod/$id         player, marcações de tempo, anotações
+  /app/settings        perfil, Riot ID, fontes de dados, conta
 ```
 
-Shared pieces: sidebar layout (drawer on mobile), stat card, chart card, empty state, error state, confirm dialog, data table, form fields, rank and agent pickers, date-range picker.
+Peças compartilhadas: layout com barra lateral (gaveta no celular), cartão de estatística, cartão de gráfico, estado vazio, estado de erro, diálogo de confirmação, tabela de dados, campos de formulário, seletores de rank e agente, seletor de período.
 
-## 4. Sign-in flow
+## 4. Fluxo de login
 
 ```text
-Register -> confirm email -> sign in -> onboarding incomplete? -> /onboarding -> /app/dashboard
-                                         onboarding complete?   -> /app/dashboard
-Forgot password -> email link -> /reset-password -> sign in
-Any /app page while signed out -> /auth
+Cadastro -> confirmar e-mail -> entrar -> onboarding incompleto? -> /onboarding -> /app/dashboard
+                                          onboarding completo?   -> /app/dashboard
+Esqueci a senha -> link por e-mail -> /reset-password -> entrar
+Qualquer página /app sem login -> /auth
 ```
 
-Onboarding collects: Riot ID (Name#TAG, format-checked), region, current rank (optional), main agent, preferred role (Duelist, Initiator, Controller, Sentinel), main goal, competitive experience. The Riot ID is stored and displayed as "not verified". No Riot password, code or cookie is ever requested.
+O onboarding coleta: Riot ID (Nome#TAG, com validação de formato), região, rank atual (opcional), agente principal, função preferida (Duelista, Iniciador, Controlador, Sentinela), objetivo principal e experiência competitiva. O Riot ID é salvo e exibido como "não verificado". Nunca se pede senha, código ou cookie da Riot.
 
-## 5. Data model
+## 5. Modelo de dados
 
 ```text
-profiles (1 per user)
-  └─ player_accounts      Riot ID, region, rank + rank source, agents, role, goal, experience, verified=false
-       ├─ matches               date, map, agent, role, mode, result, K, D, A, HS%, ACS, ADR, notes, source, import batch
-       ├─ performance_snapshots career-level numbers typed in from Tracker.gg, dated
-       ├─ import_batches        file name, type, rows accepted / rejected
-       ├─ ai_reports            structured analysis, data window, match count, model
+profiles (1 por usuário)
+  └─ player_accounts      Riot ID, região, rank + origem do rank, agentes, função, objetivo, experiência, verificado=falso
+       ├─ matches               data, mapa, agente, função, modo, resultado, K, D, A, HS%, ACS, ADR, notas, origem, lote de importação
+       ├─ performance_snapshots números de carreira digitados a partir do Tracker.gg, com data
+       ├─ import_batches        nome do arquivo, tipo, linhas aceitas / rejeitadas
+       ├─ ai_reports            análise estruturada, período dos dados, quantidade de partidas, modelo
        ├─ coach_conversations ─ coach_messages
        ├─ training_plans ─ training_exercises
-       ├─ training_sessions ─ session_exercise_progress   status, pauses, elapsed time, notes
-       └─ vod_reviews ─ vod_timestamps                    file path, match link, notes, analysis status
-agent_statistics, map_statistics   calculated from matches, never typed separately
+       ├─ training_sessions ─ session_exercise_progress   status, pausas, tempo decorrido, notas
+       └─ vod_reviews ─ vod_timestamps                    caminho do arquivo, partida vinculada, notas, status da análise
+agent_statistics, map_statistics   calculadas a partir das partidas, nunca digitadas à parte
 ```
 
-Rules:
+Regras:
 
-- Every table has created and updated timestamps and belongs to one user.
-- Row Level Security on every table: a player can read and change only their own rows.
-- K/D is calculated by the database from kills and deaths; with zero deaths it equals kills.
-- Match-level numbers (matches) and career-level numbers (performance_snapshots) are stored and labelled separately and are never averaged together.
-- Recordings sit in a private storage bucket, one folder per user, opened only through short-lived signed links.
+- Toda tabela tem data de criação e de atualização e pertence a um único usuário.
+- Row Level Security em todas as tabelas: o jogador só lê e altera as próprias linhas.
+- O K/D é calculado pelo banco a partir de abates e mortes; com zero mortes, é igual aos abates.
+- Números de partida (matches) e números de carreira (performance_snapshots) são guardados e rotulados separadamente e nunca entram na mesma média.
+- As gravações ficam em um bucket privado, uma pasta por usuário, abertas apenas por links assinados de curta duração.
 
-## 6. AI design
+## 6. Desenho da IA
 
 AI Analyst
-- The server reads the player's saved matches, calculates the aggregates in code (averages, variance, recent-versus-earlier trend, per-map and per-agent splits) and sends those numbers to the model.
-- The model returns structured JSON: summary, strengths, weaknesses, trends, three priorities, next steps. Every item is tagged as measured fact, statistical observation, AI interpretation or recommendation, and the screen shows that tag.
-- Minimum-data rules are enforced in code: with too few matches overall, or per map or agent, the report states the limitation instead of a conclusion.
-- Each report is saved with the data window and match count it was based on.
+- O servidor lê as partidas salvas do jogador, calcula os agregados em código (médias, variação, tendência recente contra anterior, divisão por mapa e por agente) e envia esses números ao modelo.
+- O modelo devolve JSON estruturado: resumo, pontos fortes, pontos fracos, tendências, três prioridades e próximos passos. Cada item é marcado como fato medido, observação estatística, interpretação da IA ou recomendação, e a tela mostra essa marca.
+- Regras de dados mínimos são aplicadas em código: com poucas partidas no total, por mapa ou por agente, o relatório informa a limitação em vez de concluir algo.
+- Cada relatório é salvo com o período e a quantidade de partidas em que se baseou.
 
 AI Coach
-- Streaming chat, saved per conversation.
-- Each reply receives the profile, latest analyst report, recent matches and training history, and is told it has nothing beyond that.
-- Can propose a training plan that the player saves with one click. Plans are capped to a reasonable weekly volume.
+- Chat com resposta em tempo real, salvo por conversa.
+- Cada resposta recebe o perfil, o último relatório do analista, as partidas recentes e o histórico de treino, e é avisada de que não tem nada além disso.
+- Pode propor um plano de treino que o jogador salva com um clique. Os planos têm limite de volume semanal razoável.
 
-If the AI service is unavailable or out of credits, both screens show a clear configuration or error state. No canned answers.
+Se o serviço de IA estiver indisponível ou sem créditos, as duas telas mostram um estado claro de configuração ou erro. Nada de respostas prontas.
 
-## 7. Import
+## 7. Importação
 
-CSV and JSON, parsed in the browser, validated again on the server before saving.
+CSV e JSON, lidos no navegador e validados de novo no servidor antes de salvar.
 
 ```text
-Choose file -> check type and size -> check required columns -> validate each row
- -> preview (valid, invalid with the failing field named, duplicates) -> confirm -> save
+Escolher arquivo -> conferir tipo e tamanho -> conferir colunas obrigatórias -> validar cada linha
+ -> pré-visualização (válidas, inválidas com o campo com erro indicado, duplicadas) -> confirmar -> salvar
 ```
 
-A duplicate is the same date, map, agent, result and K / D / A as an existing match or another row in the file. A downloadable template is provided for each format.
+Duplicada é a linha com mesma data, mapa, agente, resultado e K / D / A de uma partida existente ou de outra linha do arquivo. Há um modelo para baixar em cada formato.
 
-## 8. Stages
+## 8. Etapas
 
-Stage 1 — Foundation
-- Design system: #090811 background, charcoal panels, #9565FF accent, fine borders, restrained glow, Lucide icons.
-- Database tables and access rules, sign-in, password recovery, onboarding, sidebar, working dashboard with empty states.
-- Tested: registration, sign-in and sign-out, onboarding, persistence, mobile navigation.
+Etapa 1 — Base
+- Sistema visual: fundo #090811, painéis em grafite, destaque #9565FF, bordas finas, brilho contido, ícones Lucide.
+- Tabelas e regras de acesso, login, recuperação de senha, onboarding, barra lateral, dashboard funcional com estados vazios.
+- Testes: cadastro, entrar e sair, onboarding, persistência, navegação no celular.
 
-Stage 2 — Player data
-- Match history with filters and sorting, Riot ID and Tracker.gg section, manual snapshots, CSV / JSON import, performance charts.
-- Tested: match create, edit, delete, dashboard calculations, both imports.
+Etapa 2 — Dados do jogador
+- Histórico de partidas com filtros e ordenação, seção de Riot ID e Tracker.gg, registros manuais, importação CSV / JSON, gráficos de desempenho.
+- Testes: criar, editar e excluir partida, cálculos do dashboard, as duas importações.
 
-Stage 3 — Intelligence
-- AI Analyst reports, AI Coach chat, recommendations on the dashboard.
-- Tested: real requests to the model, insufficient-data behaviour, unavailable-service state.
+Etapa 3 — Inteligência
+- Relatórios do AI Analyst, chat do AI Coach, recomendações no dashboard.
+- Testes: chamadas reais ao modelo, comportamento com dados insuficientes, estado de serviço indisponível.
 
-Stage 4 — Training and VOD
-- Plans, live sessions with pause and resume, weekly calendar, progress comparison, private uploads, timestamps, review history.
-- Tested: full session completion, upload and playback.
+Etapa 4 — Treino e VOD
+- Planos, sessões ao vivo com pausa e retomada, calendário semanal, comparação de progresso, envios privados, marcações de tempo, histórico de revisões.
+- Testes: sessão completa do início ao fim, envio e reprodução.
 
-Stage 5 — Hardening
-- Security scan, data-isolation test with two separate accounts, responsive pass, performance, publish preparation.
+Etapa 5 — Reforço
+- Verificação de segurança, teste de isolamento de dados com duas contas diferentes, ajuste responsivo, desempenho, preparação para publicar.
 
-## 9. Limitations to know
+## 9. Limitações que você precisa conhecer
 
-- Tracker.gg offers no public Valorant data feed, so statistics arrive only by manual entry or file import.
-- Riot integration stays switched off. No rank, match or account data is fetched automatically.
-- No automatic recognition of gameplay events in recordings. The analysis status field and a separate processing entry point are prepared; the status stays "not analysed" until a real pipeline exists.
-- Large recordings upload slowly from a browser, and stored video counts toward your storage usage.
-- AI replies consume workspace AI credits per request.
-- Confirmation and reset emails use the default sender until you set up your own email domain.
-- No rank prediction, alternative MMR, opponent lookup or live overlay will be built. The product makes no claim of Riot affiliation and carries the standard disclaimer.
+- O Tracker.gg não oferece dados públicos de Valorant por API, então as estatísticas entram apenas por digitação ou importação de arquivo.
+- A integração com a Riot fica desligada. Nenhum rank, partida ou dado de conta é buscado automaticamente.
+- Não há reconhecimento automático de eventos nas gravações. O campo de status da análise e um ponto de entrada separado para processamento ficam prontos; o status permanece "não analisado" até existir um processamento real.
+- Gravações grandes demoram a subir pelo navegador, e o vídeo armazenado conta no seu uso de armazenamento.
+- Cada resposta da IA consome créditos de IA do workspace.
+- Os e-mails de confirmação e de recuperação usam o remetente padrão até você configurar seu próprio domínio de e-mail.
+- Não serão construídos previsão de rank, MMR alternativo, consulta de adversários nem overlay ao vivo. O produto não afirma vínculo com a Riot e traz o aviso padrão.
 
-## Technical details
+## Detalhes técnicos
 
 - Stack: TanStack Start (React, TypeScript), Tailwind CSS, Recharts, Lovable Cloud.
-- Validation with Zod, shared between forms and server functions.
-- Server functions for AI, import commit and signed video links; all verify the signed-in user.
-- agent_statistics and map_statistics are database views that respect the caller's access rules, so they cannot drift from matches.
-- Storage policies restrict each object path to the folder named after the owner's user id.
-- AI calls use the Lovable AI Gateway SDK with a strict JSON schema for analyst output and streaming for the coach.
-- Interface text lives in a pt-BR dictionary keyed by message id, ready for more locales.
-- Unit tests cover K/D with zero deaths, averages, trend calculation, duplicate detection and import validation.
-- Data-source layer: one interface with three implementations (manual, file import, Riot disabled).
+- Validação com Zod, compartilhada entre formulários e funções de servidor.
+- Funções de servidor para IA, confirmação de importação e links assinados de vídeo; todas verificam o usuário logado.
+- agent_statistics e map_statistics são views do banco que respeitam as regras de acesso de quem consulta, então não ficam defasadas em relação às partidas.
+- As políticas de armazenamento restringem cada arquivo à pasta com o id do dono.
+- As chamadas de IA usam o SDK do Lovable AI Gateway, com esquema JSON estrito para o analista e streaming para o coach.
+- Os textos da interface ficam em um dicionário pt-BR por chave, pronto para outros idiomas.
+- Testes unitários cobrem K/D com zero mortes, médias, cálculo de tendência, detecção de duplicadas e validação de importação.
+- Camada de fontes de dados: uma interface com três implementações (manual, importação de arquivo, Riot desativada).
 
-## Optional ideas (not included unless you ask)
+## Ideias opcionais (fora do escopo, a menos que você peça)
 
-- Google sign-in.
-- Report export to PDF.
-- Email reminders for planned training days.
+- Login com Google.
+- Exportar relatório em PDF.
+- Lembretes por e-mail nos dias de treino planejados.
