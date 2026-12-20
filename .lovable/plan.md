@@ -51,8 +51,6 @@ Somente com login
   /app/settings        perfil, Riot ID, fontes de dados, conta
 ```
 
-Peças compartilhadas: layout com barra lateral (gaveta no celular), cartão de estatística, cartão de gráfico, estado vazio, estado de erro, diálogo de confirmação, tabela de dados, campos de formulário, seletores de rank e agente, seletor de período.
-
 ## 4. Fluxo de login
 
 ```text
@@ -141,7 +139,6 @@ Etapa 5 — Reforço
 - O Tracker.gg não oferece dados públicos de Valorant por API, então as estatísticas entram apenas por digitação ou importação de arquivo.
 - A integração com a Riot fica desligada. Nenhum rank, partida ou dado de conta é buscado automaticamente.
 - Não há reconhecimento automático de eventos nas gravações. O campo de status da análise e um ponto de entrada separado para processamento ficam prontos; o status permanece "não analisado" até existir um processamento real.
-- Gravações grandes demoram a subir pelo navegador, e o vídeo armazenado conta no seu uso de armazenamento.
 - Cada resposta da IA consome créditos de IA do workspace.
 - Os e-mails de confirmação e de recuperação usam o remetente padrão até você configurar seu próprio domínio de e-mail.
 - Não serão construídos previsão de rank, MMR alternativo, consulta de adversários nem overlay ao vivo. O produto não afirma vínculo com a Riot e traz o aviso padrão.
@@ -155,11 +152,5 @@ Etapa 5 — Reforço
 - As políticas de armazenamento restringem cada arquivo à pasta com o id do dono.
 - As chamadas de IA usam o SDK do Lovable AI Gateway, com esquema JSON estrito para o analista e streaming para o coach.
 - Os textos da interface ficam em um dicionário pt-BR por chave, pronto para outros idiomas.
-- Testes unitários cobrem K/D com zero mortes, médias, cálculo de tendência, detecção de duplicadas e validação de importação.
+- Testes unitários para K/D, médias, tendência, duplicadas e importação.
 - Camada de fontes de dados: uma interface com três implementações (manual, importação de arquivo, Riot desativada).
-
-## Ideias opcionais (fora do escopo, a menos que você peça)
-
-- Login com Google.
-- Exportar relatório em PDF.
-- Lembretes por e-mail nos dias de treino planejados.
