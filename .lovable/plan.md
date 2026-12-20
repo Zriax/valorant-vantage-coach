@@ -2,7 +2,7 @@
 
 Your Personal Valorant Performance Coach. Interface in Brazilian Portuguese, built so other languages can be added later.
 
-Nothing is built yet. Approving this plan starts Stage 1 only; each later stage begins after the previous one has been tested.
+Approving this plan starts the build immediately. All five stages are built in one continuous run, each one tested before the next begins, with no further approval needed between stages. The backend (Lovable Cloud) is already switched on and the empty app is in place.
 
 ## 1. What gets built
 
@@ -136,7 +136,7 @@ Stage 4 — Training and VOD
 Stage 5 — Hardening
 - Security scan, data-isolation test with two separate accounts, responsive pass, performance, publish preparation.
 
-## 9. Limitations to know before approving
+## 9. Limitations to know
 
 - Tracker.gg offers no public Valorant data feed, so statistics arrive only by manual entry or file import.
 - Riot integration stays switched off. No rank, match or account data is fetched automatically.
