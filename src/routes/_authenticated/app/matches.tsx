@@ -220,13 +220,14 @@ function MatchesPage() {
         className="mt-4"
         bodyClassName="p-0"
         title="Partidas"
-        description={
-          matches.data
-            ? filtered.length === 0
-              ? "Nenhuma partida na seleção"
-              : `${filtered.length} ${filtered.length === 1 ? "partida" : "partidas"} · ${fmtPct(summary.winRate)} de vitória · K/D médio ${fmtNumber(summary.avgKd, 2)}`
-            : undefined
-        }
+        {...(matches.data
+          ? {
+              description:
+                filtered.length === 0
+                  ? "Nenhuma partida na seleção"
+                  : `${filtered.length} ${filtered.length === 1 ? "partida" : "partidas"} · ${fmtPct(summary.winRate)} de vitória · K/D médio ${fmtNumber(summary.avgKd, 2)}`,
+            }
+          : {})}
       >
         {matches.isPending ? (
           <LoadingBlock />

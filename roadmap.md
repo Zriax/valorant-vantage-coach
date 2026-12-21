@@ -8,10 +8,10 @@ Pausado por falta de créditos. Retomar a partir daqui.
 - [x] Cálculos de estatísticas, importação CSV/JSON e conversão HenrikDev, com testes automáticos passando
 - [x] Conector HenrikDev ligado e chave nova validada; função de sincronização escrita (não testada de ponta a ponta)
 - [x] Módulo oficial da Riot preparado e desligado até a aprovação da Riot
-- [ ] Tela de Histórico de Partidas: criar, editar, excluir, filtros, ordenação, importar, sincronizar
+- [x] Tela de Histórico de Partidas: criar, editar, excluir, filtros, ordenação, importar, sincronizar (escrita, ainda não testada no navegador)
+- [x] Funções de servidor do AI Analyst e do AI Coach (escritas, não testadas; faltam as telas)
 - [ ] Tela de Desempenho e registros do Tracker.gg
-- [ ] AI Analyst e AI Coach (funções de servidor e telas)
+- [ ] Telas do AI Analyst e do AI Coach
 - [ ] Planos de treino, sessões, calendário semanal
-- [ ] VOD Review (envio, player, marcações)
 - [ ] Perfil e Configurações
 - [ ] Testes no navegador de tudo, isolamento entre duas contas, verificação de segurança
