@@ -9,7 +9,6 @@ export const ptBR = {
   "nav.analyst": "AI Analyst",
   "nav.coach": "AI Coach",
   "nav.training": "Planos de Treino",
-  "nav.vod": "VOD Review",
   "nav.settings": "Perfil e Configurações",
   "common.save": "Salvar",
   "common.cancel": "Cancelar",

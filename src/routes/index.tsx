@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, Bot, BrainCircuit, Dumbbell, FileUp, Lock, ShieldCheck, Swords, Video } from "lucide-react";
+import { ArrowRight, BarChart3, Bot, BrainCircuit, Dumbbell, FileUp, Lock, ShieldCheck, RefreshCw, Swords } from "lucide-react";
 
 import { Logo } from "@/components/app/logo";
 import { Button } from "@/components/ui/button";
@@ -30,11 +30,11 @@ const FEATURES = [
   { icon: BrainCircuit, title: "AI Analyst", text: "Um relatório que separa fato medido, observação estatística, interpretação e recomendação." },
   { icon: Bot, title: "AI Coach", text: "Converse com um treinador que conhece seu perfil, seus relatórios e seu histórico de treino." },
   { icon: Dumbbell, title: "Planos de treino", text: "Monte rotinas com exercícios, cronômetro, pausa e retomada, e acompanhe a semana no calendário." },
-  { icon: Video, title: "VOD Review", text: "Envie suas gravações com privacidade, vincule a uma partida e marque os momentos importantes." },
+  { icon: RefreshCw, title: "Partidas automáticas", text: "Sincronize suas partidas recentes pelo Riot ID, sem digitar nada, e veja os números atualizados." },
 ];
 
 const PRINCIPLES = [
-  { icon: Lock, title: "Seus dados são só seus", text: "Cada conta é isolada. Ninguém vê partidas, relatórios ou vídeos de outro jogador." },
+  { icon: Lock, title: "Seus dados são só seus", text: "Cada conta é isolada. Ninguém vê partidas, relatórios ou treinos de outro jogador." },
   { icon: FileUp, title: "Entrada flexível", text: "Digite, importe CSV ou JSON com pré-visualização, ou sincronize as partidas recentes pelo seu Riot ID." },
   { icon: ShieldCheck, title: "Análise depois do jogo", text: "Sem overlays, sem leitura de memória, sem vantagem em tempo real. Só revisão e treino." },
 ];

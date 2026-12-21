@@ -15,8 +15,6 @@ export type TrainingPlan = Tables<"training_plans"> & { training_exercises: Tabl
 export type TrainingSession = Tables<"training_sessions">;
 export type SessionExercise = Tables<"session_exercise_progress">;
 export type SessionWithExercises = TrainingSession & { session_exercise_progress: SessionExercise[] };
-export type Vod = Tables<"vod_reviews">;
-export type VodTimestamp = Tables<"vod_timestamps">;
 
 export const qk = {
   profile: (uid: string) => ["profile", uid] as const,
@@ -29,9 +27,6 @@ export const qk = {
   plans: (uid: string) => ["plans", uid] as const,
   sessions: (uid: string) => ["sessions", uid] as const,
   session: (id: string) => ["session", id] as const,
-  vods: (uid: string) => ["vods", uid] as const,
-  vod: (id: string) => ["vod", id] as const,
-  vodTimestamps: (id: string) => ["vod-timestamps", id] as const,
 };
 
 function fail(error: { message: string } | null, context: string): void {
@@ -133,6 +128,11 @@ export async function fetchReports(uid: string): Promise<AiReportRow[]> {
     .limit(30);
   fail(error, "Não foi possível carregar os relatórios");
   return data ?? [];
+}
+export async function fetchReport(id: string): Promise<AiReportRow | null> {
+  const { data, error } = await supabase.from("ai_reports").select("*").eq("id", id).maybeSingle();
+  fail(error, "Não foi possível carregar o relatório");
+  return data;
 }
 export async function deleteReport(id: string): Promise<void> {
   const { error } = await supabase.from("ai_reports").delete().eq("id", id);
@@ -314,109 +314,4 @@ export async function setExerciseCompleted(id: string, completed: boolean): Prom
 export async function deleteSession(id: string): Promise<void> {
   const { error } = await supabase.from("training_sessions").delete().eq("id", id);
   fail(error, "Não foi possível excluir a sessão");
-}
-
-// ---------- VOD ----------
-export const VOD_BUCKET = "vods";
-export const VOD_MAX_BYTES = 500 * 1024 * 1024;
-export const VOD_MIME_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
-
-export async function fetchVods(uid: string): Promise<Vod[]> {
-  const { data, error } = await supabase
-    .from("vod_reviews")
-    .select("*")
-    .eq("user_id", uid)
-    .order("created_at", { ascending: false })
-    .limit(200);
-  fail(error, "Não foi possível carregar as gravações");
-  return data ?? [];
-}
-export async function fetchVod(id: string): Promise<Vod | null> {
-  const { data, error } = await supabase.from("vod_reviews").select("*").eq("id", id).maybeSingle();
-  fail(error, "Não foi possível carregar a gravação");
-  return data;
-}
-export async function vodSignedUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from(VOD_BUCKET).createSignedUrl(path, 3600);
-  if (error || !data) throw new Error(`Não foi possível abrir o vídeo: ${error?.message ?? "sem resposta"}`);
-  return data.signedUrl;
-}
-/** Envia o arquivo para a pasta privada do jogador, informando o progresso. */
-export async function uploadVodFile(uid: string, file: File, onProgress: (pct: number) => void): Promise<string> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData.session?.access_token;
-  if (!token) throw new Error("Sua sessão expirou. Entre novamente.");
-  const ext = (file.name.split(".").pop() ?? "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
-  const path = `${uid}/${crypto.randomUUID()}.${ext}`;
-  const base = import.meta.env["VITE_SUPABASE_URL"] as string;
-  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string;
-  await new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${base}/storage/v1/object/${VOD_BUCKET}/${path}`);
-    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-    xhr.setRequestHeader("apikey", key);
-    xhr.setRequestHeader("Content-Type", file.type);
-    xhr.setRequestHeader("x-upsert", "false");
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else {
-        let msg = `erro ${xhr.status}`;
-        try {
-          const body = JSON.parse(xhr.responseText) as { message?: string; error?: string };
-          msg = body.message ?? body.error ?? msg;
-        } catch {
-          /* resposta sem JSON */
-        }
-        reject(new Error(`O envio falhou: ${msg}`));
-      }
-    };
-    xhr.onerror = () => reject(new Error("O envio falhou por um problema de conexão"));
-    xhr.send(file);
-  });
-  return path;
-}
-export async function createVod(
-  uid: string,
-  input: { title: string; storage_path: string; file_name: string; file_size: number; mime_type: string; match_id: string | null; notes: string | null },
-): Promise<string> {
-  const { data, error } = await supabase.from("vod_reviews").insert({ user_id: uid, ...input }).select("id").single();
-  if (error) {
-    await supabase.storage.from(VOD_BUCKET).remove([input.storage_path]);
-    fail(error, "Não foi possível registrar a gravação");
-  }
-  return (data as { id: string }).id;
-}
-export async function updateVod(
-  id: string,
-  patch: { title?: string; notes?: string | null; match_id?: string | null; review_status?: "pending" | "in_review" | "reviewed" },
-): Promise<void> {
-  const { error } = await supabase.from("vod_reviews").update(patch).eq("id", id);
-  fail(error, "Não foi possível salvar a revisão");
-}
-export async function deleteVod(vod: Pick<Vod, "id" | "storage_path">): Promise<void> {
-  const rm = await supabase.storage.from(VOD_BUCKET).remove([vod.storage_path]);
-  if (rm.error) throw new Error(`Não foi possível apagar o arquivo: ${rm.error.message}`);
-  const { error } = await supabase.from("vod_reviews").delete().eq("id", vod.id);
-  fail(error, "Não foi possível excluir a gravação");
-}
-export async function fetchVodTimestamps(vodId: string): Promise<VodTimestamp[]> {
-  const { data, error } = await supabase
-    .from("vod_timestamps")
-    .select("*")
-    .eq("vod_id", vodId)
-    .order("time_seconds", { ascending: true })
-    .limit(500);
-  fail(error, "Não foi possível carregar as marcações");
-  return data ?? [];
-}
-export async function addVodTimestamp(uid: string, vodId: string, input: { time_seconds: number; category: string; note: string }): Promise<void> {
-  const { error } = await supabase.from("vod_timestamps").insert({ user_id: uid, vod_id: vodId, ...input });
-  fail(error, "Não foi possível salvar a marcação");
-}
-export async function deleteVodTimestamp(id: string): Promise<void> {
-  const { error } = await supabase.from("vod_timestamps").delete().eq("id", id);
-  fail(error, "Não foi possível excluir a marcação");
 }

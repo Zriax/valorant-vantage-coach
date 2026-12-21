@@ -24,7 +24,6 @@ import { Route as AuthenticatedAppMatchesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppPerformanceRouteImport } from './routes/_authenticated/app/performance'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app/settings'
 import { Route as AuthenticatedAppTrainingRouteImport } from './routes/_authenticated/app/training'
-import { Route as AuthenticatedAppVodRouteImport } from './routes/_authenticated/app/vod'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -104,11 +103,6 @@ const AuthenticatedAppTrainingRoute =
     path: '/training',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
-const AuthenticatedAppVodRoute = AuthenticatedAppVodRouteImport.update({
-  id: '/vod',
-  path: '/vod',
-  getParentRoute: () => AuthenticatedAppRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,7 +118,6 @@ export interface FileRoutesByFullPath {
   '/app/performance': typeof AuthenticatedAppPerformanceRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/training': typeof AuthenticatedAppTrainingRoute
-  '/app/vod': typeof AuthenticatedAppVodRoute
   '/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -140,7 +133,6 @@ export interface FileRoutesByTo {
   '/app/performance': typeof AuthenticatedAppPerformanceRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/training': typeof AuthenticatedAppTrainingRoute
-  '/app/vod': typeof AuthenticatedAppVodRoute
   '/app': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
@@ -159,7 +151,6 @@ export interface FileRoutesById {
   '/_authenticated/app/performance': typeof AuthenticatedAppPerformanceRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/training': typeof AuthenticatedAppTrainingRoute
-  '/_authenticated/app/vod': typeof AuthenticatedAppVodRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
@@ -178,7 +169,6 @@ export interface FileRouteTypes {
     | '/app/performance'
     | '/app/settings'
     | '/app/training'
-    | '/app/vod'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -194,7 +184,6 @@ export interface FileRouteTypes {
     | '/app/performance'
     | '/app/settings'
     | '/app/training'
-    | '/app/vod'
     | '/app'
   id:
     | '__root__'
@@ -212,7 +201,6 @@ export interface FileRouteTypes {
     | '/_authenticated/app/performance'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/training'
-    | '/_authenticated/app/vod'
     | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
@@ -331,13 +319,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppTrainingRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/app/vod': {
-      id: '/_authenticated/app/vod'
-      path: '/vod'
-      fullPath: '/app/vod'
-      preLoaderRoute: typeof AuthenticatedAppVodRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
   }
 }
 
@@ -349,7 +330,6 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppPerformanceRoute: typeof AuthenticatedAppPerformanceRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppTrainingRoute: typeof AuthenticatedAppTrainingRoute
-  AuthenticatedAppVodRoute: typeof AuthenticatedAppVodRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
 }
 
@@ -361,7 +341,6 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppPerformanceRoute: AuthenticatedAppPerformanceRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppTrainingRoute: AuthenticatedAppTrainingRoute,
-  AuthenticatedAppVodRoute: AuthenticatedAppVodRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
 }
 

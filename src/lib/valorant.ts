@@ -177,18 +177,6 @@ export const WEEKDAY_LONG = [
   "Sábado",
 ] as const;
 
-export const TIMESTAMP_CATEGORIES = [
-  { value: "note", label: "Anotação" },
-  { value: "mistake", label: "Erro" },
-  { value: "good", label: "Boa jogada" },
-  { value: "positioning", label: "Posicionamento" },
-  { value: "utility", label: "Uso de habilidade" },
-  { value: "decision", label: "Decisão" },
-] as const;
-export function timestampCategoryLabel(value: string): string {
-  return TIMESTAMP_CATEGORIES.find((c) => c.value === value)?.label ?? value;
-}
-
 export const RIOT_ID_REGEX = /^(.{3,16})#([A-Za-z0-9]{3,5})$/;
 export function parseRiotId(input: string): { name: string; tag: string } | null {
   const m = RIOT_ID_REGEX.exec(input.trim());

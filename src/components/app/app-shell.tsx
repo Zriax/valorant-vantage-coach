@@ -10,7 +10,6 @@ import {
   Menu,
   Settings,
   Swords,
-  Video,
   type LucideIcon,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -30,7 +29,6 @@ const NAV: { to: string; label: MessageKey; icon: LucideIcon }[] = [
   { to: "/app/analyst", label: "nav.analyst", icon: BrainCircuit },
   { to: "/app/coach", label: "nav.coach", icon: Bot },
   { to: "/app/training", label: "nav.training", icon: Dumbbell },
-  { to: "/app/vod", label: "nav.vod", icon: Video },
   { to: "/app/settings", label: "nav.settings", icon: Settings },
 ];
 
